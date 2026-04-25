@@ -1,0 +1,122 @@
+}<!DOCTYPE html><html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VitaPulse - Monitoramento</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: #fff;
+    }
+    header {
+      padding: 20px;
+      text-align: center;
+      background: #1e293b;
+      font-size: 1.5rem;
+      font-weight: bold;
+    }
+    .container {
+      padding: 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: #1e293b;
+      padding: 20px;
+      border-radius: 16px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 1.2rem;
+    }
+    .value {
+      font-size: 2rem;
+      font-weight: bold;
+    }
+    canvas {
+      margin-top: 20px;
+    }
+    .alert {
+      background: #dc2626;
+      padding: 10px;
+      border-radius: 10px;
+      margin-top: 10px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <header>VitaPulse - Monitoramento em Tempo Real</header>  <div class="container">
+    <div class="card">
+      <h2>Glicemia</h2>
+      <div class="value" id="glicemia">-- mg/dL</div>
+      <div class="alert" id="alertGlicemia">⚠️ Nível fora do ideal!</div>
+    </div><div class="card">
+  <h2>Pressão Arterial</h2>
+  <div class="value" id="pressao">-- mmHg</div>
+  <div class="alert" id="alertPressao">⚠️ Pressão alterada!</div>
+</div>
+
+<div class="card" style="grid-column: span 2;">
+  <h2>Histórico</h2>
+  <canvas id="grafico"></canvas>
+</div>
+
+  </div>  <script>
+    const glicemiaEl = document.getElementById('glicemia');
+    const pressaoEl = document.getElementById('pressao');
+    const alertG = document.getElementById('alertGlicemia');
+    const alertP = document.getElementById('alertPressao');
+
+    let dadosGlicemia = [90, 100, 110, 95, 105];
+    let dadosPressao = [120, 125, 130, 118, 122];
+
+    const ctx = document.getElementById('grafico');
+    const chart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: ['1','2','3','4','5'],
+        datasets: [
+          {
+            label: 'Glicemia',
+            data: dadosGlicemia,
+          },
+          {
+            label: 'Pressão',
+            data: dadosPressao,
+          }
+        ]
+      }
+    });
+
+    function atualizarDados() {
+      const glicemia = Math.floor(Math.random() * (160 - 70) + 70);
+      const pressao = Math.floor(Math.random() * (150 - 100) + 100);
+
+      glicemiaEl.innerText = glicemia + ' mg/dL';
+      pressaoEl.innerText = pressao + ' mmHg';
+
+      alertG.style.display = glicemia > 140 || glicemia < 70 ? 'block' : 'none';
+      alertP.style.display = pressao > 140 || pressao < 90 ? 'block' : 'none';
+
+      dadosGlicemia.push(glicemia);
+      dadosPressao.push(pressao);
+
+      if (dadosGlicemia.length > 10) {
+        dadosGlicemia.shift();
+        dadosPressao.shift();
+        chart.data.labels.shift();
+      }
+
+      chart.data.labels.push('');
+      chart.update();
+    }
+
+    setInterval(atualizarDados, 3000);
+  </script></body>
+</html>
